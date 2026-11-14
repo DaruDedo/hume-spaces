@@ -11,6 +11,20 @@ export const commerceSchema = `
       delivery TEXT, lines TEXT, shipping INTEGER, total BIGINT, attempt TEXT UNIQUE,
       expires BIGINT, provider TEXT UNIQUE, payment_url TEXT, order_id TEXT UNIQUE
     );
+    CREATE TABLE IF NOT EXISTS checkout_progress (
+      checkout_id TEXT PRIMARY KEY REFERENCES checkout(id),
+      owner TEXT, draft TEXT, last_field TEXT, updated BIGINT NOT NULL,
+      pricing TEXT
+    );
+    CREATE TABLE IF NOT EXISTS checkout_events (
+      id TEXT PRIMARY KEY, checkout_id TEXT NOT NULL REFERENCES checkout(id),
+      kind TEXT NOT NULL, field TEXT, created BIGINT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS checkout_events_checkout ON checkout_events(checkout_id, created);
+    CREATE TABLE IF NOT EXISTS checkout_followups (
+      checkout_id TEXT PRIMARY KEY REFERENCES checkout(id),
+      status TEXT NOT NULL, notes TEXT NOT NULL, due BIGINT, contacted BIGINT
+    );
     CREATE TABLE IF NOT EXISTS catalogue (
       sku TEXT PRIMARY KEY REFERENCES sku(sku), category TEXT NOT NULL,
       description TEXT NOT NULL, image TEXT NOT NULL, archived INTEGER NOT NULL DEFAULT 0
@@ -56,6 +70,11 @@ export const commerceSchema = `
       id TEXT PRIMARY KEY, cart TEXT NOT NULL, updated BIGINT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS cart_leads_updated ON cart_leads(updated);
+    CREATE INDEX IF NOT EXISTS storefront_events_visitor_created ON storefront_events(visitor,created);
+    CREATE TABLE IF NOT EXISTS cart_lead_reviews (
+      cart_id TEXT PRIMARY KEY REFERENCES cart_leads(id) ON DELETE CASCADE,
+      status TEXT NOT NULL, notes TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS staff_activity (
       id TEXT PRIMARY KEY, action TEXT NOT NULL, subject TEXT NOT NULL, created BIGINT NOT NULL
     );

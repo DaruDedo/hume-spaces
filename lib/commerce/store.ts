@@ -4,6 +4,7 @@ import type { Cart, Delivery, Line, OrderState, StockItem } from './shared';
 import { itemTotals, unitPrice } from './shared';
 import { oilWeights } from './oil-sizes';
 import { checkoutPromotion, pricePromotion } from './promotions';
+import { checkoutEvent, checkoutPricing, deliveryDraft } from './checkout-progress';
 
 export { mockPayments } from './payment-mode';
 import { mockPayments } from './payment-mode';
@@ -61,18 +62,23 @@ export async function shippingFee() {
   return settings?.fee ?? (fallback ? Number(fallback) : mockPayments() ? 0 : NaN);
 }
 
-export async function createCheckout(cart: Cart, source: Checkout['source'], visit?: string) {
-  await quote(cart);
+export async function createCheckout(cart: Cart, source: Checkout['source'], visit?: string, ownerFor?: (id: string) => Promise<string>) {
+  const priced = await quote(cart);
   const id = privateId();
+  const owner = ownerFor ? await ownerFor(id) : null;
+  const now = Date.now();
   await transaction(async () => {
-    await db().prepare('INSERT INTO checkout (id, cart, created, source) VALUES (?, ?, ?, ?)').run(id, JSON.stringify(cart), Date.now(), source);
+    await db().prepare('INSERT INTO checkout (id, cart, created, source) VALUES (?, ?, ?, ?)').run(id, JSON.stringify(cart), now, source);
+    await db().prepare('INSERT INTO checkout_progress (checkout_id,owner,updated,pricing) VALUES (?,?,?,?)')
+      .run(id, owner, now, JSON.stringify(checkoutPricing(priced)));
+    await checkoutEvent(id, 'opened', null, now);
     if (visit) await db().prepare(`INSERT INTO checkout_attribution (checkout_id,visit)
       SELECT ?,? WHERE EXISTS (SELECT 1 FROM storefront_events WHERE visit=? AND kind='page_view')`).run(id, visit, visit);
   });
   return id;
 }
 
-export function reserve(checkoutId: string, delivery: Delivery, expectedTotal: number) {
+export function reserve(checkoutId: string, delivery: Delivery, expectedTotal: number, owner?: string | null) {
   return transaction(async () => {
     const checkout = await getCheckout(checkoutId);
     if (!checkout || checkout.order_id) throw new Error('This checkout has already been completed.');
@@ -92,12 +98,23 @@ export function reserve(checkoutId: string, delivery: Delivery, expectedTotal: n
     if (offer) await db().prepare(`INSERT INTO checkout_promotions (checkout_id,promotion_id,snapshot,email) VALUES (?,?,?,?)
       ON CONFLICT(checkout_id) DO UPDATE SET promotion_id=excluded.promotion_id,snapshot=excluded.snapshot,email=excluded.email`)
       .run(checkoutId, offer.id, JSON.stringify(offer), delivery.email.toLowerCase());
+    await db().prepare(`INSERT INTO checkout_progress (checkout_id,updated,pricing) VALUES (?,?,?)
+      ON CONFLICT(checkout_id) DO UPDATE SET pricing=excluded.pricing`)
+      .run(checkoutId, Date.now(), JSON.stringify(checkoutPricing({ lines, shipping, total, offer })));
+    if (owner) await db().prepare('UPDATE checkout_progress SET draft=?,updated=? WHERE checkout_id=? AND owner=?')
+      .run(JSON.stringify(deliveryDraft(delivery)), Date.now(), checkoutId, owner);
+    await checkoutEvent(checkoutId, 'payment_requested');
     return (await getCheckout(checkoutId))!;
   });
 }
 
 export async function attachPayment(attempt: string, provider: string, url: string) {
-  await db().prepare('UPDATE checkout SET provider=?, payment_url=? WHERE attempt=? AND provider IS NULL').run(provider, url, attempt);
+  await transaction(async () => {
+    const row = await db().prepare('SELECT id FROM checkout WHERE attempt=? AND provider IS NULL').get<{ id: string }>(attempt);
+    if (!row) return;
+    const result = await db().prepare('UPDATE checkout SET provider=?, payment_url=? WHERE attempt=? AND provider IS NULL').run(provider, url, attempt);
+    if (result.changes) await checkoutEvent(row.id, 'payment_link_ready');
+  });
 }
 
 export async function release(checkoutId: string, attempt: string) {
@@ -109,6 +126,7 @@ export async function release(checkoutId: string, attempt: string) {
     }
     await db().prepare('UPDATE checkout SET attempt=NULL, expires=NULL, provider=NULL, payment_url=NULL, lines=NULL, shipping=NULL, total=NULL WHERE id=?').run(checkoutId);
     await db().prepare('UPDATE checkout_promotions SET promotion_id=NULL,snapshot=NULL,email=NULL WHERE checkout_id=?').run(checkoutId);
+    await checkoutEvent(checkoutId, 'payment_released');
   });
 }
 
@@ -126,6 +144,7 @@ export function confirmPayment(provider: string, paymentId: string, amount: numb
     await db().prepare(`INSERT INTO orders (id,checkout_id,payment_id,state,lines,delivery,shipping,total,created)
       VALUES (?,?,?,'paid',?,?,?,?,?)`).run(id, checkout.id, paymentId, checkout.lines, checkout.delivery, checkout.shipping, amount, Date.now());
     await db().prepare('UPDATE checkout SET order_id=? WHERE id=?').run(id, checkout.id);
+    await checkoutEvent(checkout.id, 'payment_confirmed');
     await queueNotification(id, 'confirmation');
     return (await getOrder(id))!;
   });

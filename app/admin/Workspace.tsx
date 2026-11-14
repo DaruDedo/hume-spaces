@@ -4,7 +4,9 @@ import AdminCatalogue from '@/components/AdminCatalogue';
 import { adminConfigured, isAdmin } from '@/lib/commerce/admin';
 import { login, logout } from './actions';
 import Orders from './Orders';
-import { Dashboard, Queue, Customers, Settings, Activity } from './Panels';
+import Checkouts from './Checkouts';
+import { Dashboard, Customers, Settings, Activity } from './Panels';
+import CartLeads from './CartLeads';
 import type { Query } from './views';
 import PeriodPicker from './PeriodPicker';
 import Promotions from './Promotions';
@@ -35,6 +37,8 @@ const errors: Record<string, string> = {
   refund: 'The refund still needs verification. Use Retry refund to check again.',
   payment: 'Some payment reservations could not be checked. Try again.',
   promotion: 'Check the offer values, schedule, SKUs and coupon code. Each code must be unique.',
+  followup: 'The follow-up could not be saved. Check the date and checkout status.',
+  cart_review: 'The cart review could not be saved.',
 };
 
 function Nav({ panel }: { panel: Panel }) {
@@ -60,9 +64,9 @@ export default async function Workspace({ panel, query }: { panel: Panel; query:
   </div>;
 
   const title = panels[panel];
-  const periodPanel = panel === 'carts' || panel === 'checkouts' || panel === 'orders' || panel === 'analytics' ? panel : null;
-  const storedPeriod = periodPanel && (await cookies()).get(periodCookie(periodPanel))?.value;
-  const period = storedPeriod && validPeriod(storedPeriod) ? storedPeriod : panel === 'analytics' ? '30' : 'all';
+  const storedPeriod = (await cookies()).get(periodCookie)?.value;
+  const period = storedPeriod && validPeriod(storedPeriod) ? storedPeriod
+    : panel === 'home' && query.days && validPeriod(query.days) ? query.days : '30';
   return <div className="admin-shell">
     <aside className="admin-sidebar">
       <Link className="admin-brand" href="/admin">HUME <span>STORE ADMIN</span></Link>
@@ -72,6 +76,7 @@ export default async function Workspace({ panel, query }: { panel: Panel; query:
       <header className="admin-top">
         <details className="admin-mobile-nav" key={panel}><summary>Menu</summary><Nav panel={panel} /></details>
         <span>Staff workspace</span>
+        <PeriodPicker panel={panel} period={period} query={query} />
         <Link href="/">View store</Link>
         <form action={logout}><button>Sign out</button></form>
       </header>
@@ -80,15 +85,15 @@ export default async function Workspace({ panel, query }: { panel: Panel; query:
 
         {query.error && <p className="admin-notice" role="alert">{errors[query.error] ?? 'Unable to save the change.'}</p>}
         {query.saved && <p className="admin-notice" role="status">Update saved.</p>}
-        {periodPanel && <PeriodPicker panel={periodPanel} period={period} search={query.q} status={query.status} />}
-        {(panel === 'home' || panel === 'analytics') && <Dashboard query={query} analyticsPeriod={panel === 'analytics' ? period : undefined} />}
-        {(panel === 'carts' || panel === 'checkouts') && <Queue query={query} carts={panel === 'carts'} period={period} />}
+        {(panel === 'home' || panel === 'analytics') && <Dashboard period={period} analytics={panel === 'analytics'} />}
+        {panel === 'carts' && <CartLeads query={query} period={period} />}
+        {panel === 'checkouts' && <Checkouts query={query} period={period} />}
         {panel === 'orders' && <Orders query={query} period={period} />}
         {panel === 'catalogue' && <AdminCatalogue query={query} />}
         {panel === 'promotions' && <Promotions />}
-        {panel === 'customers' && <Customers query={query} />}
+        {panel === 'customers' && <Customers query={query} period={period} />}
         {panel === 'settings' && <Settings />}
-        {panel === 'activity' && <Activity />}
+        {panel === 'activity' && <Activity period={period} />}
       </div>
     </div>
   </div>;

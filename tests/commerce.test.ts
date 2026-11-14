@@ -28,6 +28,8 @@ test('saved checkout can retry payment and duplicate capture yields exactly one 
   const checkoutId = await createCheckout([{ sku, quantity: 2 }], 'buy');
   const before = (await getStock(sku))!;
   const amount = 2 * before.price + 7500;
+  const progress = await db().prepare('SELECT pricing FROM checkout_progress WHERE checkout_id=?').get<{ pricing: string }>(checkoutId);
+  assert.equal(JSON.parse(progress!.pricing).total, amount);
   await assert.rejects(() => reserve(checkoutId, delivery, amount - 1), /total changed/);
   const reservation = await reserve(checkoutId, delivery, amount);
   const url = await openPayment(reservation);
@@ -43,6 +45,9 @@ test('saved checkout can retry payment and duplicate capture yields exactly one 
   assert.notEqual(order.id, checkoutId);
   assert.equal((await getCheckout(checkoutId))!.order_id, order.id);
   assert.equal((await getOrder(order.id))!.state, 'paid');
+  assert.deepEqual((await db().prepare('SELECT kind FROM checkout_events WHERE checkout_id=? ORDER BY created, CASE kind WHEN ? THEN 1 WHEN ? THEN 2 WHEN ? THEN 3 ELSE 4 END')
+    .all<{ kind: string }>(checkoutId, 'opened', 'payment_requested', 'payment_link_ready')).map(event => event.kind),
+  ['opened', 'payment_requested', 'payment_link_ready', 'payment_confirmed']);
   assert.equal((await db().prepare('SELECT COUNT(*) AS total FROM notifications WHERE order_id=?').get<{ total: number }>(order.id))?.total, 1);
   await db().prepare("UPDATE orders SET state='refund_pending' WHERE id=?").run(order.id);
   await refund(order.id);

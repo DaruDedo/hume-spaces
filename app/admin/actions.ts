@@ -15,9 +15,48 @@ import { couponPattern } from '@/lib/commerce/promotions';
 import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { oilPackPrice, oilWeights } from '@/lib/commerce/oil-sizes';
+import { followupStatuses } from '@/lib/commerce/checkout-recovery';
+import { checkoutEvent } from '@/lib/commerce/checkout-progress';
 
 async function requireAdmin() {
   if (!await isAdmin()) redirect('/admin');
+}
+
+export async function saveCartReview(form: FormData) {
+  await requireAdmin();
+  const parsed = z.object({
+    id: z.string().uuid(), status: z.enum(['new', 'reviewed']),
+    notes: z.string().trim().max(2000),
+  }).safeParse(Object.fromEntries(form));
+  if (!parsed.success) redirect('/admin/carts?error=cart_review');
+  const { id, status, notes } = parsed.data;
+  const result = await db().prepare(`INSERT INTO cart_lead_reviews (cart_id,status,notes)
+    SELECT id,?,? FROM cart_leads WHERE id=?
+    ON CONFLICT(cart_id) DO UPDATE SET status=excluded.status,notes=excluded.notes`).run(status, notes, id);
+  redirect('/admin/carts?detail=' + id + (result.changes ? '&saved=1' : '&error=cart_review'));
+}
+
+export async function saveCheckoutFollowup(form: FormData) {
+  await requireAdmin();
+  const id = String(form.get('id') ?? '');
+  const target = validId(id) ? '/admin/checkouts?detail=' + id : '/admin/checkouts';
+  const result = z.object({
+    status: z.enum(followupStatuses), notes: z.string().trim().max(2000),
+    due: z.string().refine(value => !value || (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) && Number.isFinite(Date.parse(value + '+05:30')))),
+  }).safeParse(Object.fromEntries(form));
+  if (!result.success || !validId(id)) redirect(target + (validId(id) ? '&' : '?') + 'error=followup');
+  const { status, notes, due } = result.data;
+  const contacted = form.get('operation') === 'contacted' ? Date.now() : null;
+  const updated = await transaction(async () => {
+    const changes = await db().prepare(`INSERT INTO checkout_followups (checkout_id,status,notes,due,contacted)
+      SELECT id,?,?,?,? FROM checkout WHERE id=? AND order_id IS NULL
+      ON CONFLICT(checkout_id) DO UPDATE SET status=excluded.status,notes=excluded.notes,due=excluded.due,
+      contacted=COALESCE(excluded.contacted,checkout_followups.contacted)`)
+      .run(status, notes, due ? Date.parse(due + '+05:30') : null, contacted, id);
+    if (changes.changes && contacted) await checkoutEvent(id, 'staff_contacted', null, contacted);
+    return changes.changes;
+  });
+  redirect(target + (updated ? '&saved=1' : '&error=followup'));
 }
 
 const promotionForm = z.object({
@@ -94,18 +133,18 @@ export async function savePeriod(form: FormData) {
   await requireAdmin();
   const panel = form.get('panel');
   const period = form.get('period');
-  if (panel !== 'carts' && panel !== 'checkouts' && panel !== 'orders' && panel !== 'analytics') return;
+  if (typeof panel !== 'string' || !/^(home|carts|checkouts|orders|catalogue|promotions|customers|analytics|settings|activity)$/.test(panel)) return;
   if (typeof period !== 'string' || !validPeriod(period)) return;
-  (await cookies()).set(periodCookie(panel), period, {
+  (await cookies()).set(periodCookie, period, {
     path: '/admin', maxAge: 365 * 86400, httpOnly: true, sameSite: 'strict',
     secure: process.env.NODE_ENV === 'production',
   });
   const params = new URLSearchParams();
-  for (const key of ['q', 'status']) {
+  for (const key of ['q', 'status', 'sort', 'detail']) {
     const value = form.get(key);
     if (typeof value === 'string' && value) params.set(key, value.slice(0, 120));
   }
-  redirect('/admin/' + panel + (params.size ? '?' + params : ''));
+  redirect((panel === 'home' ? '/admin' : '/admin/' + panel) + (params.size ? '?' + params : ''));
 }
 
 export async function login(form: FormData) {

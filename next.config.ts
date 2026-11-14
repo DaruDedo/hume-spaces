@@ -1,6 +1,7 @@
 import type { NextConfig } from 'next';
 const config: NextConfig = {
   poweredByHeader: false,
+  logging: { serverFunctions: false },
   ...(process.env.COMMERCE_DEV_DIST && process.env.NODE_ENV === 'development' ? { distDir: process.env.COMMERCE_DEV_DIST } : {}),
   experimental: { cpus: 2 },
   async headers() {

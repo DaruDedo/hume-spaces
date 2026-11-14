@@ -1,3 +1,4 @@
+import CatalogueCount from '@/components/CatalogueCount';
 import { rupees } from '@/lib/commerce/shared';
 import ArrowUpRight from './ArrowUpRight';
 import {mgPages} from '@/lib/mg-pages';
@@ -83,7 +84,8 @@ import {machineGuides} from '@/lib/machine-guides';
 import Link from '@/components/PageProgress';
 import Image from 'next/image';
 import {buyerGuides,buyerGuideSources} from '@/lib/buyer-guides';
-import {products,scents} from '@/lib/content';
+import {products} from '@/lib/content';
+import { fragranceConcepts } from '@/lib/fragrance-concepts';
 import {siteOrigin} from '@/lib/site';
 import {JsonLd,breadcrumbData} from './StructuredData';
 import WhatsAppButton from './WhatsAppButton';
@@ -147,6 +149,10 @@ export default function BuyerGuide({guide:g}:{guide:typeof buyerGuides[number]})
  const hotelComparison=hotelComparisonPages.find(item=>item.slug===g.slug);
  const hotelFragrance=hotelFragrancePages.find(item=>item.slug===g.slug);
  const fragrance=automotiveFragrance||jewelleryFragrance||studioFragrance||spaFragrance||clinicFragrance||salonFragrance||gymFragrance||hotelFragrance;
+ const fragrancePicks = (fragrance ? fragrance.conceptNames : []).flatMap(name => {
+   const scent = fragranceConcepts.find(item => item.name === name);
+   return scent ? [scent] : [];
+ });
  const isHotelProblem=hotelProblemPages.some(item=>item.slug===g.slug);
  const isHotelTechnology=hotelTechnologyPages.some(item=>item.slug===g.slug);
  const isHotelCommercial=hotelCommercialPages.some(item=>item.slug===g.slug);
@@ -176,7 +182,7 @@ export default function BuyerGuide({guide:g}:{guide:typeof buyerGuides[number]})
   {isMercedes&&<MercedesVisual/>}
   {isToyota&&<ToyotaVisual/>}
   {isMahindra&&<MahindraVisual/>}
-  {fragrance&&<section className="hotel-fragrance-picks" aria-labelledby="fragrance-picks"><p className="eyebrow">HUME FRAGRANCE CONCEPTS</p><h2 id="fragrance-picks">{fragrance.conceptNames.length?"Explore these directions":clinicFragrance||spaFragrance||studioFragrance||jewelleryFragrance?"Review policy and fragrance availability":"Enquire about this fragrance direction"}</h2>{!fragrance.conceptNames.length&&<><p>{clinicFragrance||spaFragrance||studioFragrance||jewelleryFragrance?"No catalog concept is proposed for this unconfirmed note or policy-sensitive zone. Fragrance-free operation may be appropriate; confirm permission and any requested formulation before ordering.":"This note or style is not a confirmed HUME catalog concept. Ask about availability, samples and approved formulation."}</p><WhatsAppButton topic={g.title+": requested fragrance direction, availability and approved oil enquiry"} label="Ask about this direction"/></>}<div>{fragrance.conceptNames.map(name=>{const scent=scents.find(s=>s.name===name);return scent?<article key={name}><h3>{name}</h3><p>{scent.notes}</p><WhatsAppButton topic={g.title+': '+name+' availability and approved oil enquiry'} label="Ask about this fragrance"/></article>:null;})}</div><p className="buyer-product-note">Concepts only. Confirm stock, samples, pricing and exact equipment compatibility.</p><Link className="text-link dark" href="/fragrance-oils">Explore all fragrances →</Link></section>}
+  {fragrance&&<section className="hotel-fragrance-picks" aria-labelledby="fragrance-picks"><p className="eyebrow">HUME FRAGRANCE CONCEPTS</p><h2 id="fragrance-picks">{fragrance.conceptNames.length?"Explore these directions":clinicFragrance||spaFragrance||studioFragrance||jewelleryFragrance?"Review policy and fragrance availability":"Enquire about this fragrance direction"}</h2>{!fragrance.conceptNames.length&&<><p>{clinicFragrance||spaFragrance||studioFragrance||jewelleryFragrance?"No catalog concept is proposed for this unconfirmed note or policy-sensitive zone. Fragrance-free operation may be appropriate; confirm permission and any requested formulation before ordering.":"This note or style is not a confirmed HUME catalog concept. Ask about availability, samples and approved formulation."}</p><WhatsAppButton topic={g.title+": requested fragrance direction, availability and approved oil enquiry"} label="Ask about this direction"/></>}{fragrancePicks.length > 0 && <CatalogueCount category="concept" count={fragrancePicks.length} />}<div>{fragrancePicks.map(scent => {const name = scent.name; return <article key={name}><h3>{name}</h3><p>{scent.notes}</p><WhatsAppButton topic={g.title+': '+name+' availability and approved oil enquiry'} label="Ask about this fragrance"/></article>;})}</div><p className="buyer-product-note">Fragrance concepts are available for enquiry. Confirm samples, formulation and equipment compatibility.</p><Link className="text-link dark" href="/fragrance-oils">Explore all fragrances →</Link></section>}
   {isStudioGuide&&<aside className="hotel-problem-priority"><strong>Plan reception and practice rooms separately.</strong><p>Respect member preferences, preserve unscented zones and review airflow during occupied classes. Fragrance does not replace cleaning or ventilation, or establish exercise and wellbeing benefits.</p></aside>}
   {isSpaGuide&&<aside className="hotel-problem-priority"><strong>Match the plan to the actual spa zone.</strong><p>Respect guest preferences and treatment-product aromas. Keep med-spa clinical spaces excluded; steam-room, sauna and wet-area equipment suitability requires exact manufacturer approval. Fragrance-free operation is a valid choice.</p></aside>}
   {isClinicGuide&&<aside className="hotel-problem-priority"><strong>Clinic approval comes before fragrance.</strong><p>Keep examination, procedure, treatment and recovery areas outside the scenting plan. Respect fragrance-free policies and patient concerns; low intensity does not establish suitability. The equipment below is optional for an approved non-clinical hospitality zone.</p></aside>}

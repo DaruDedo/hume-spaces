@@ -69,11 +69,16 @@ const openCatalogueSql = `
 `;
 
 const postgresTransactions = new AsyncLocalStorage<PoolClient>();
-const scopedClients = new WeakSet<PoolClient>();
+type PostgresState = {
+  pool?: Pool;
+  schemaReady?: Promise<void>;
+  scopedClients: WeakSet<PoolClient>;
+};
+
+const postgresGlobal = globalThis as typeof globalThis & {humeCommercePostgres?: PostgresState};
+const postgresState = postgresGlobal.humeCommercePostgres ??= {scopedClients: new WeakSet()};
 const sqliteTransactions = new AsyncLocalStorage<DatabaseSync>();
 let sqlite: DatabaseSync | undefined;
-let pool: Pool | undefined;
-let schemaReady: Promise<void> | undefined;
 let sqliteTail: Promise<unknown> = Promise.resolve();
 
 export function commerceStorageConfigured() {
@@ -103,8 +108,9 @@ function localDatabase() {
   const seedCatalogue = connection.prepare('INSERT INTO catalogue (sku,category,description,image) VALUES (?,?,?,?) ON CONFLICT(sku) DO NOTHING');
   connection.exec('BEGIN IMMEDIATE');
   try {
-    if (!connection.prepare('PRAGMA table_info(storefront_events)').all().some(column => column.name === 'visitor')) {
-      connection.exec('ALTER TABLE storefront_events ADD COLUMN visitor TEXT');
+    const eventColumns = new Set(connection.prepare('PRAGMA table_info(storefront_events)').all().map(column => column.name));
+    for (const column of ['visitor', 'action', 'product_sku']) {
+      if (!eventColumns.has(column)) connection.exec('ALTER TABLE storefront_events ADD COLUMN ' + column + ' TEXT');
     }
     for (const product of commerceCatalog) {
       seed.run(product.sku, product.name, product.price, product.online ? openingStock : 0, Number(product.online));
@@ -141,33 +147,35 @@ const namespace = 'hume_commerce';
 const lockSql = 'SELECT pg_advisory_xact_lock(142903, 118003)';
 
 function postgresPool(connectionString: string) {
-  if (pool) return pool;
+  if (postgresState.pool) return postgresState.pool;
   const url = new URL(connectionString);
   if (url.port === '6543') throw new Error('Use the Supabase Session pooler connection on port 5432.');
   for (const key of ['sslmode', 'sslrootcert', 'sslcert', 'sslkey', 'uselibpqcompat']) url.searchParams.delete(key);
-  pool = new Pool({
+  const pool = new Pool({
     connectionString: url.href,
     ssl: { rejectUnauthorized: true, ca: supabaseCa },
     connectionTimeoutMillis: 8000,
-    max: 3,
+    max: process.env.NODE_ENV === 'development' ? 1 : 3,
+    idleTimeoutMillis: 5000,
     types: { getTypeParser: (oid, format) => oid === 20 && format !== 'binary' ? Number : types.getTypeParser(oid, format) },
   });
   pool.on('error', () => console.error('Idle commerce database connection lost.'));
+  postgresState.pool = pool;
   return pool;
 }
 
 async function postgresClient(connectionString: string) {
   const activePool = postgresPool(connectionString);
-  schemaReady ??= initializePostgres(activePool).catch(error => {
-    schemaReady = undefined;
+  postgresState.schemaReady ??= initializePostgres(activePool).catch(error => {
+    postgresState.schemaReady = undefined;
     throw error;
   });
-  await schemaReady;
+  await postgresState.schemaReady;
   const client = await activePool.connect();
   try {
-    if (!scopedClients.has(client)) {
+    if (!postgresState.scopedClients.has(client)) {
       await client.query('SET search_path TO ' + namespace + ', pg_catalog');
-      scopedClients.add(client);
+      postgresState.scopedClients.add(client);
     }
     return client;
   } catch (error) {
@@ -186,6 +194,7 @@ async function initializePostgres(activePool: Pool) {
     await client.query('SET LOCAL search_path TO ' + namespace + ', pg_catalog');
     await client.query(commerceSchema);
     await client.query('ALTER TABLE storefront_events ADD COLUMN IF NOT EXISTS visitor TEXT');
+    await client.query('ALTER TABLE storefront_events ADD COLUMN IF NOT EXISTS action TEXT, ADD COLUMN IF NOT EXISTS product_sku TEXT');
     async function seedRows(table: string, columns: string, rows: (string | number)[][]) {
       const width = rows[0].length;
       const placeholders = rows.map((_, index) => '(' + Array.from({ length: width }, (_, offset) => '$' + (index * width + offset + 1)).join(',') + ')');
@@ -272,9 +281,9 @@ export async function transaction<T>(work: () => Promise<T>): Promise<T> {
 }
 
 export async function closeCommerceStorage() {
-  await pool?.end();
+  await postgresState.pool?.end();
   sqlite?.close();
   sqlite = undefined;
-  pool = undefined;
-  schemaReady = undefined;
+  postgresState.pool = undefined;
+  postgresState.schemaReady = undefined;
 }

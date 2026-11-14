@@ -26,23 +26,28 @@ function identifiers() {
 export default function StorefrontActivity() {
   const path = usePathname();
   const previous = useRef('');
+  const syncedCart = useRef(false);
+  const cartRequests = useRef<Promise<unknown>>(Promise.resolve());
   useEffect(() => {
     const isPrivate = privatePage.test(path);
     if (isPrivate) previous.current = '';
-    function send(kind: 'page_view' | 'click' | 'cart_update' | 'planner_result' | 'withdraw') {
+    function send(kind: 'page_view' | 'click' | 'cart_update' | 'planner_result' | 'withdraw', action?: string, productSku?: string) {
       try {
         if (kind !== 'withdraw' && !analyticsEnabled()) return;
         const ids = kind === 'withdraw'
           ? { visit: sessionStorage.getItem('hume-visit'), cartId: localStorage.getItem('hume-cart-activity'), source: 'direct' }
           : identifiers();
         if (!ids.visit || !ids.cartId) return;
-        void fetch('/api/storefront-activity', {
+        const body = JSON.stringify({ ...ids, id: crypto.randomUUID(), kind, action, productSku, path: isPrivate ? '/cart' : path,
+          device: matchMedia('(max-width: 767px)').matches ? 'mobile' : 'desktop',
+          ...(kind === 'cart_update' ? { cart: readCart() } : {}),
+        });
+        const request = () => fetch('/api/storefront-activity', {
           method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...ids, id: crypto.randomUUID(), kind, path: isPrivate ? '/cart' : path,
-            device: matchMedia('(max-width: 767px)').matches ? 'mobile' : 'desktop',
-            ...(kind === 'cart_update' ? { cart: readCart() } : {}),
-          }),
+          body,
         }).catch(() => undefined);
+        if (kind === 'cart_update' || kind === 'withdraw') cartRequests.current = cartRequests.current.then(request);
+        else void request();
       } catch {
         // Browsing and shopping continue if storage or analytics is unavailable.
       }
@@ -66,11 +71,19 @@ export default function StorefrontActivity() {
     function cart() { send('cart_update'); }
     function planner() { if (!isPrivate) send('planner_result'); }
     function click(event: MouseEvent) {
-      if (!isPrivate && event.isTrusted && event.target instanceof Element && event.target.closest('a[href], button, summary')) {
-        send('click');
-      }
+      if (isPrivate || !event.isTrusted || !(event.target instanceof Element)) return;
+      const control = event.target.closest<HTMLElement>('button[data-track-action], a[href^="https://wa.me/"]');
+      if (!control || control.matches(':disabled,[aria-disabled=true]')) return;
+      const action = control.dataset.trackAction ?? 'whatsapp_enquiry';
+      send('click', action, control.dataset.trackSku);
     }
-    try { view(); } catch { /* Storage may be disabled. */ }
+    try {
+      view();
+      if (!isPrivate && !syncedCart.current && analyticsEnabled() && readCart().length) {
+        syncedCart.current = true;
+        cart();
+      }
+    } catch { /* Storage may be disabled. */ }
     window.addEventListener(cartUpdatedEvent, cart);
     window.addEventListener('hume-analytics-choice', preferences);
     window.addEventListener('hume-planner-result', planner);

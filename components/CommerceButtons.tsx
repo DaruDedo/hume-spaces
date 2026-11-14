@@ -65,8 +65,10 @@ export default function CommerceButtons({ items, label = 'Add to Cart', buyNow =
   }
 
   return <><div className="commerce-actions">
-    <button type="button" className="button outline" onClick={add} disabled={busy || unavailable}>{label}</button>
-    {buyNow && <button type="button" className="button" onClick={buy} disabled={busy || unavailable}>{busy ? 'Opening…' : 'Buy Now'}</button>}
+    <button type="button" className="button outline" data-track-action="add_to_cart"
+      data-track-sku={items.length === 1 ? items[0].sku : undefined} onClick={add} disabled={busy || unavailable}>{label}</button>
+    {buyNow && <button type="button" className="button" data-track-action="buy_now"
+      data-track-sku={items.length === 1 ? items[0].sku : undefined} onClick={buy} disabled={busy || unavailable}>{busy ? 'Opening…' : 'Buy Now'}</button>}
     {showCartLink && <Link className="text-link dark" href="/cart" onNavigate={event => {
       if (!window.dispatchEvent(new Event(openCartEvent, { cancelable: true }))) event.preventDefault();
     }}>View cart</Link>}

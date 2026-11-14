@@ -14,7 +14,7 @@
 .admin-sidebar nav, .admin-mobile-nav nav { display: grid; gap: 4px; }
 .admin-sidebar nav a, .admin-mobile-nav nav a { padding: 10px 12px; border-radius: 9px; font-size: 14px; }
 .admin-sidebar nav a:hover, .admin-sidebar nav a[aria-current] { background: #355643; color: white; }
-.admin-top { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; padding: 13px clamp(16px, 4vw, 48px); min-height: 64px; background: #fbfdf9; border-bottom: 1px solid var(--admin-line); }
+.admin-top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; padding: 13px clamp(16px, 4vw, 48px); min-height: 64px; background: #fbfdf9; border-bottom: 1px solid var(--admin-line); }
 .admin-top > span { margin-right: auto; color: var(--admin-muted); font-size: 13px; }
 .admin-top a, .admin-top button { font-size: 13px; font-weight: 700; color: inherit; }
 .admin-top button, .admin-mobile-nav summary { padding: 8px 12px; border: 1px solid var(--admin-line); border-radius: 8px; background: white; cursor: pointer; }
@@ -35,10 +35,15 @@
 .admin-ranges, .admin-pages, .admin-task-list { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
 .admin-ranges a, .admin-pages a, .admin-task-list a { border: 1px solid var(--admin-line); border-radius: 8px; padding: 8px 12px; background: #fff; }
 .admin-ranges a[aria-current], .admin-mobile-nav a[aria-current] { background: #e0ebdd; border-color: #b9cbb8; font-weight: 700; }
-.admin-period { max-width: 260px; margin: 0 0 16px; }
-.admin-period label { display: grid; gap: 5px; font-size: 13px; }
+.admin-period { margin: 0; }
+.admin-period label { display: flex; flex-direction: row; align-items: center; gap: 8px; margin: 0; font-size: 13px; }
+.admin-period select { width: auto; min-width: 135px; padding: 7px 10px; border-radius: 8px; background: white; }
 .admin-task-list a { text-decoration: none; }
 .admin-task-list strong { margin-right: 4px; }
+.admin-button-analytics { margin-bottom: 14px; }
+.admin-action-totals { list-style: none; padding: 0; }
+.admin-action-totals li { display: flex; gap: 8px; align-items: center; padding: 5px 9px; border: 1px solid var(--admin-line); border-radius: 8px; font-size: 13px; }
+.admin-button-analytics .admin-lines small { color: var(--admin-muted); }
 .admin-ranking, .admin-lines { list-style: none; margin: 10px 0 0; padding: 0; }
 .admin-ranking li, .admin-lines li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 9px 0; border-bottom: 1px solid var(--admin-line); font-size: 14px; }
 .admin-ranking meter { grid-column: 1 / -1; width: 100%; accent-color: #42694f; }
@@ -72,21 +77,87 @@
 .admin-customer { margin: 10px 0; }
 .admin-copy { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 10px; font-size: 13px; }
 .admin-copy button { font: inherit; color: inherit; background: #f3f6f1; padding: 5px 9px; border: 1px solid var(--admin-line); border-radius: 6px; cursor: pointer; }
+.checkout-recovery { display: grid; gap: 18px; }
+.checkout-recovery h2 { margin-bottom: 8px; }
+.checkout-recovery h3 { font-size: 20px; letter-spacing: -.025em; margin-bottom: 12px; }
+.recovery-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.recovery-metrics .admin-card:last-child { background: #e7efe2; }
+.recovery-tabs { margin-bottom: 0; }
+.recovery-tabs strong { margin-left: 4px; font-variant-numeric: tabular-nums; }
+.recovery-list { padding-block: 0; }
+.recovery-list > header, .recovery-detail > header { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 12px; }
+.recovery-list > header { border-bottom: 1px solid var(--admin-line); padding-block: 14px; }
+.recovery-row { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.35fr) minmax(85px, .65fr) minmax(0, 1fr) auto; align-items: center; gap: 14px; padding-block: 16px; border-bottom: 1px solid var(--admin-line); }
+.recovery-row small, .recovery-list > header span { display: block; color: var(--admin-muted); font-size: 12px; }
+.recovery-row a:not(.button) { display: inline-block; font-size: 13px; text-decoration: underline; }
+.recovery-detail { scroll-margin-top: 110px; border-color: #b8cdb8; }
+.recovery-detail > section { margin-top: 14px; }
+.recovery-detail > header p { margin-bottom: 0; }
+.recovery-detail summary { cursor: pointer; }
+.recovery-followup { background: #f3f7ef; }
+.recovery-followup .admin-report-grid { margin-top: 0; }
+.recovery-facts { margin: 0; }
+.recovery-facts > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding-block: 7px; border-bottom: 1px solid var(--admin-line); }
+.recovery-facts dt { color: var(--admin-muted); }
+.recovery-facts dd { margin: 0; min-width: 0; white-space: pre-line; }
+@media (max-width: 1050px) { .recovery-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .recovery-row > .button { justify-self: start; } }
 .admin-login { display: grid; place-items: center; min-height: 100dvh; padding: 18px; background: radial-gradient(ellipse at top left, #dce9da, #f6f6ee 65%); }
 .admin-login .admin-card { width: min(100%, 440px); padding: clamp(22px, 5vw, 42px); box-shadow: 0 16px 50px #19352316; }
 .admin-login .admin-brand { padding: 0; margin: 0 0 24px; }
 .admin-login form { margin: 20px 0; }
 @media (max-width: 780px) {
+  .admin-workspace { font-size: 14px; line-height: 1.45; }
   .admin-shell { display: block; }
   .admin-sidebar { display: none; }
+  .admin-top { gap: 6px 8px; padding: 5px 12px; min-height: 54px; }
+  .admin-top > span { display: none; }
+  .admin-top > a, .admin-top button, .admin-mobile-nav summary { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 9px; font-size: 12px; }
+  .admin-top > a { margin-left: auto; }
+  .admin-period label { gap: 5px; font-size: 12px; }
+  .admin-period select { min-width: 0; min-height: 44px; padding: 5px 4px; font-size: 16px; }
   .admin-mobile-nav { display: block; }
   .admin-mobile-nav[open] summary { position: relative; z-index: 22; }
-  .admin-mobile-nav nav { position: fixed; top: 64px; bottom: 0; left: 0; width: min(280px, 85vw); align-content: start; overflow: auto; background: white; z-index: 21; padding: 14px; border-right: 1px solid var(--admin-line); box-shadow: 15px 0 35px #19352330; }
-  .admin-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .admin-report-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-mobile-nav nav { position: fixed; top: 54px; bottom: 0; left: 0; width: min(250px, 85vw); align-content: start; overflow: auto; background: white; z-index: 21; padding: 8px; border-right: 1px solid var(--admin-line); box-shadow: 15px 0 35px #19352330; }
+  .admin-mobile-nav nav a { display: flex; align-items: center; min-height: 44px; padding: 6px 10px; }
+  .admin-content { padding: 14px 12px 24px; }
+  .admin-content > h1, .admin-login h1 { font-size: 25px; margin-bottom: 12px; }
+  .admin-workspace :is(.admin-card, .commerce-panel) { padding: 10px; border-radius: 10px; }
+  .admin-content :is(h2, .commerce-panel h3, .recovery-detail h3) { font-size: 17px; margin-bottom: 7px; }
+  .admin-content p { margin-bottom: 8px; }
+  .admin-content .commerce-panel p { margin-block: 5px; }
+  .admin-content .commerce-panel { margin-block: 5px; }
+  .admin-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .admin-metrics span { font-size: 12px; line-height: 1.3; }
+  .admin-metrics strong { margin-top: 4px; font-size: clamp(16px, 4.6vw, 22px); line-height: 1.2; }
+  .admin-report-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+  .admin-workspace .button { min-height: 44px; padding: 7px 11px; gap: 8px; font-size: 13px; }
+  .admin-filters { gap: 6px; margin-bottom: 8px; }
+  .admin-filters > label { flex-basis: 135px; gap: 3px; margin-bottom: 0; font-size: 12px; }
+  .admin-filters > label:first-of-type { flex-basis: 100%; }
+  .admin-workspace :is(.admin-filters, .commerce-form) :is(input:not([type=checkbox]), textarea, select) {
+    min-height: 44px; padding: 6px 8px; margin-bottom: 0; font-size: 16px;
+  }
+  .admin-workspace .commerce-form { margin-block: 8px; }
+  .admin-workspace .commerce-form label { margin-bottom: 6px; gap: 3px; font-size: 13px; }
+  .admin-workspace .commerce-fields { gap: 6px 8px; margin-bottom: 6px; }
+  .admin-workspace .commerce-fields > label { margin-bottom: 0; }
+  .admin-workspace .commerce-actions { gap: 6px; margin-block: 4px; }
+  .admin-workspace .commerce-actions > button { margin: 0; }
+  .admin-ranges, .admin-pages, .admin-task-list { gap: 5px; margin-block: 7px; }
+  .admin-ranges a, .admin-pages a, .admin-task-list a, .admin-copy button { display: inline-flex; align-items: center; min-height: 44px; padding: 5px 8px; font-size: 12px; }
+  .admin-record-summary, .admin-content .commerce-panel summary { min-height: 44px; }
+  .admin-ranking li, .admin-lines li { gap: 3px 6px; padding-block: 6px; font-size: 13px; }
+  .checkout-recovery { gap: 8px; }
+  .checkout-recovery .admin-note { margin: 0; font-size: 12px; }
+  .recovery-tabs { margin-bottom: 0; }
+  .admin-workspace .recovery-list { padding-block: 0; }
+  .recovery-list > header, .recovery-row { gap: 6px 8px; padding-block: 7px; }
+  .recovery-row > .button { grid-column: 2; justify-self: end; }
+  .recovery-detail > section { margin-top: 8px; }
+  .recovery-facts > div { padding-block: 5px; }
 }
 @media (max-width: 420px) {
-  .admin-top { gap: 8px; }
-  .admin-top > span { font-size: 0; }
-  .admin-filters > .button { width: 100%; }
+  .admin-period label > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .admin-top { padding-inline: 8px; gap: 5px; }
+  .admin-top > a, .admin-top button, .admin-mobile-nav summary { padding-inline: 6px; }
 }

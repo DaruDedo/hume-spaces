@@ -1,0 +1,13 @@
+.count {
+  display: block;
+  width: fit-content;
+  margin: 0 0 16px;
+  padding: 4px 12px;
+  border: 1px solid #d3ddce;
+  border-radius: 24px;
+  background: #ecf0e7;
+  color: #294b38;
+  font-size: 13px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}

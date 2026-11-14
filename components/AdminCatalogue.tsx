@@ -58,7 +58,6 @@ export default async function AdminCatalogue({ query }: { query: Query }) {
       <summary>Add product or fragrance</summary>
       <form action={createSku} className="commerce-form">
         <ProductFields />
-        <p>New fragrances get five pack sizes priced from the 1 kg base. Set stock and purchase availability for each pack.</p>
         <button className="button">Create listing</button>
       </form>
     </details>

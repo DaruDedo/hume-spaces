@@ -174,7 +174,7 @@ export default function PropertyScentPlanner() {
                       </li>
                     ))}
                   </ul>
-                  <button className="button" type="button" disabled={buying} onClick={buyPlan}>
+                  <button className="button" type="button" data-track-action="checkout_from_planner" disabled={buying} onClick={buyPlan}>
                     {buying ? 'Opening checkout…' : 'Buy Whole Plan Now'}
                   </button>
                 </>

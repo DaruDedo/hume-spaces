@@ -120,7 +120,7 @@ export default function CartContents({ drawer = false, onNavigate, refreshKey }:
         </div>
       </details>
       <div role="status" className="cart-checkout-message">{message}</div>
-      <button className="button" disabled={busy || !available} onClick={checkout}>
+      <button className="button" data-track-action="checkout_from_cart" disabled={busy || !available} onClick={checkout}>
         {busy ? 'Opening checkout…' : 'Checkout'}<span aria-hidden="true">→</span>
       </button>
     </div>}

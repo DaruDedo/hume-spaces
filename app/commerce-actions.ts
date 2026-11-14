@@ -12,6 +12,18 @@ import { openPayment, paymentReady, reconcile, reconcileExpired } from '@/lib/co
 import { sendPendingNotifications } from '@/lib/commerce/notifications';
 import { propertySearchTerm } from '@/lib/property-search-term';
 import { z } from 'zod';
+import { checkoutDraftSchema, checkoutFields, type CheckoutField } from '@/lib/commerce/checkout-fields';
+import { checkoutEvent, checkoutOwner, checkoutPricing, newCheckoutOwner, writeCheckoutDraft } from '@/lib/commerce/checkout-progress';
+
+export async function saveCheckoutDraft(id: string, input: unknown, field: CheckoutField) {
+  const draft = checkoutDraftSchema.safeParse(input);
+  if (!validId(id) || !draft.success || !Object.hasOwn(checkoutFields, field)) return false;
+  try {
+    return await writeCheckoutDraft(id, draft.data, field);
+  } catch {
+    return false;
+  }
+}
 
 export async function recordPropertyType(input: unknown) {
   const term = propertySearchTerm(input);
@@ -43,7 +55,7 @@ export async function startCheckout(input: unknown, source: 'cart' | 'buy' | 'pl
   try {
     await reconcileExpired();
     const attribution = visit && !(await isAdmin()) ? z.string().uuid().safeParse(visit).data : undefined;
-    return { url: '/checkout/' + await createCheckout(parsed.data, source, attribution) };
+    return { url: '/checkout/' + await createCheckout(parsed.data, source, attribution, newCheckoutOwner) };
   } catch {
     return { error: 'Some items are unavailable in the requested quantity. Review your cart and try again.' };
   }
@@ -57,12 +69,14 @@ export async function changeCheckoutCoupon(id: string, input: string | null) {
     const error = await transaction(async () => {
       const checkout = await getCheckout(id);
       if (!checkout || checkout.attempt || checkout.order_id) return 'This checkout can no longer be changed.';
-      if (code) {
-        const priced = await quote(JSON.parse(checkout.cart), code);
-        if (!priced.couponAccepted) return 'This code is unavailable or your items do not meet its conditions.';
-      }
+      const priced = await quote(JSON.parse(checkout.cart), code);
+      if (code && !priced.couponAccepted) return 'This code is unavailable or your items do not meet its conditions.';
       await db().prepare(`INSERT INTO checkout_promotions (checkout_id,code) VALUES (?,?)
         ON CONFLICT(checkout_id) DO UPDATE SET code=excluded.code`).run(id, code);
+      await db().prepare(`INSERT INTO checkout_progress (checkout_id,updated,pricing) VALUES (?,?,?)
+        ON CONFLICT(checkout_id) DO UPDATE SET pricing=excluded.pricing`)
+        .run(id, Date.now(), JSON.stringify(checkoutPricing(priced)));
+      await checkoutEvent(id, 'coupon_changed');
     });
     if (error) return error;
     revalidatePath('/checkout/' + id);
@@ -119,7 +133,7 @@ export async function startPayment(id: string, form: FormData) {
     }
     const expected = Number(form.get('total'));
     try {
-      checkout = await reserve(id, delivery.data, expected);
+      checkout = await reserve(id, delivery.data, expected, await checkoutOwner(id));
     } catch (error) {
       return { error: error instanceof Error ? error.message : 'Unable to reserve these items.' };
     }

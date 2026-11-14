@@ -10,6 +10,7 @@ import { getCheckout, quote, validId } from '@/lib/commerce/store';
 import { paymentReady, reconcile } from '@/lib/commerce/payments';
 import { itemTotals, lineTotal, rupees, type Line } from '@/lib/commerce/shared';
 import { checkoutPromotion, type AppliedPromotion } from '@/lib/commerce/promotions';
+import { ownCheckoutDraft } from '@/lib/commerce/checkout-progress';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Secure checkout', robots: { index: false, follow: false }, referrer: 'no-referrer' as const };
@@ -82,7 +83,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ id: s
       <Link className="text-link dark" href="/account">My account →</Link>
     </section>
     <div>
-      <CheckoutForm id={id} total={priced ? total : 0} pending={Boolean(checkout.attempt)} ready={priced && paymentReady()} />
+      <CheckoutForm id={id} draft={checkout.attempt ? {} : await ownCheckoutDraft(id)} total={priced ? total : 0} pending={Boolean(checkout.attempt)} ready={priced && paymentReady()} />
       <Link className="text-link dark" href="/policies">Ordering and support →</Link>
     </div>
     </div>

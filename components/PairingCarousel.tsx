@@ -5,6 +5,7 @@ import Link from '@/components/PageProgress';
 import { useEffect, useId, useRef, useState } from 'react';
 import { rupees } from '@/lib/commerce/shared';
 import ArrowUpRight from './ArrowUpRight';
+import CatalogueCount from './CatalogueCount';
 
 type Product = { sku: string; name: string; image: string; href: string; description: string; price?: number };
 
@@ -73,6 +74,7 @@ export default function PairingCarousel({ products, category }: { products: Prod
         <button type="button" aria-label={equipment ? 'Next diffuser' : 'Next fragrance'} aria-controls={trackId} onClick={() => move(track.current, 1)}>→</button>
       </div>}
     </div>
+    <CatalogueCount category={category} count={products.length} />
     <div className="fragrance-pairing-track" data-equipment={equipment || undefined} id={trackId} ref={track}
       onScroll={event => {
         const rail = event.currentTarget;

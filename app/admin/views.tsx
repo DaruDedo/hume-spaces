@@ -2,9 +2,9 @@ import Link from '@/components/PageProgress';
 import RowSelect from '@/components/RowSelect';
 import { rupees } from '@/lib/commerce/shared';
 
-export type Query = { q?: string; status?: string; page?: string; days?: string; error?: string; saved?: string };
+export type Query = { q?: string; status?: string; page?: string; days?: string; error?: string; saved?: string; detail?: string; sort?: string };
 export function adminQuery(input: Record<string, string | string[] | undefined>): Query {
-  const keys = ['q', 'status', 'page', 'days', 'error', 'saved'] as const;
+  const keys = ['q', 'status', 'page', 'days', 'error', 'saved', 'detail', 'sort'] as const;
   return Object.fromEntries(keys.map(key => [key, typeof input[key] === 'string' ? input[key].slice(0, 120) : undefined]));
 }
 export const day = 86400000;
