@@ -83,7 +83,7 @@ import {hvacGuides,hvacSources} from '@/lib/hvac-guides';
 import {machineGuides} from '@/lib/machine-guides';
 import Link from '@/components/PageProgress';
 import Image from 'next/image';
-import {buyerGuides,buyerGuideSources} from '@/lib/buyer-guides';
+import {activeBuyerGuides as buyerGuides,buyerGuideSources} from '@/lib/buyer-guides';
 import {products} from '@/lib/content';
 import { fragranceConcepts } from '@/lib/fragrance-concepts';
 import {siteOrigin} from '@/lib/site';

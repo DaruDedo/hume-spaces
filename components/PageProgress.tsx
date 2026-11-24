@@ -1,5 +1,6 @@
 'use client';
 
+import { hotelGuideRedirects } from '@/lib/hotel-guide-migration';
 import NextLink, { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ComponentProps } from 'react';
@@ -62,6 +63,11 @@ function LinkProgress({ label }: { label: string }) {
 }
 
 export default function Link({ children, href, ...props }: ComponentProps<typeof NextLink>) {
+  if (typeof href === 'string' && href.startsWith('/')) {
+    const match = href.match(/^\/(?:guides\/)?([^/?#]+)([?#].*)?$/);
+    const destination = match && hotelGuideRedirects[match[1]];
+    if (destination) href = '/' + destination + (match?.[2] ?? '');
+  }
   return <NextLink {...props} href={href}>
     {children}
     <LinkProgress label={destinationLabel(href)} />

@@ -1,5 +1,5 @@
 import {fragranceCatalog} from './fragrance-catalog';
-import {buyerGuides} from './buyer-guides';
+import {activeBuyerGuides as buyerGuides} from './buyer-guides';
 import {additionalPlaces} from './places';
 import {fragranceSamplesAnswer} from './brand';
 export const waterlessDiffusionTechnology = 'Waterless cold-air diffusion';

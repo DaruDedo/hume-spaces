@@ -1,3 +1,5 @@
+import { hotelGuideRedirects } from './hotel-guide-migration';
+import { consolidateHotelGuide } from './hotel-guide-content';
 import {mgPages} from './mg-pages';
 import {volkswagenPages} from './volkswagen-pages';
 import {tataPages} from './tata-pages';
@@ -164,3 +166,5 @@ guide('commercial-scenting-company-vs-diffuser-seller','Commercial Scenting Comp
 ['Understand an equipment purchase','A hardware quote normally centres on the model and its terms. The business still needs an approved refill, placement plan and responsible operator unless the quote includes those services. Confirm inclusions rather than relying on the seller’s category name.'],['Understand a service proposal','A scenting-service proposal may include planning, equipment, fragrance and replenishment. Check the actual contract for visit frequency, faults, consumable limits and extra charges. A company calling itself full-service does not establish those commitments.'],['Compare control and commitment','Ownership may offer direct control but requires internal work. A managed arrangement may add recurring fees and contract conditions. Compare twelve-month costs, cancellation terms and who owns the equipment at the end.'],['Choose based on the property','A small reception may suit an equipment enquiry with clear instructions. Multiple properties or ducted zones may need more coordination. Start with HUME’s priced catalog and ask which additional services are available before choosing your purchasing model.']
 ],[['Is a scenting company always better?','No. Compare the scope you need with the scope supplied, its evidence and total cost.'],['Should a small business buy equipment?','It can be an option if suitable placement, approved refills and operation can be managed internally.'],['How can I compare quotes fairly?','Use the same zone brief and itemise equipment, oil, installation, support and contract costs in both proposals.']])
 ];
+
+export const activeBuyerGuides = buyerGuides.filter(guide => !hotelGuideRedirects[guide.slug]).map(consolidateHotelGuide);
