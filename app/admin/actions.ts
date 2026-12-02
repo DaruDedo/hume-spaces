@@ -133,7 +133,7 @@ export async function savePeriod(form: FormData) {
   await requireAdmin();
   const panel = form.get('panel');
   const period = form.get('period');
-  if (typeof panel !== 'string' || !/^(home|carts|checkouts|orders|catalogue|promotions|customers|analytics|settings|activity)$/.test(panel)) return;
+  if (typeof panel !== 'string' || !/^(home|carts|checkouts|orders|sales|catalogue|promotions|customers|analytics|settings|activity)$/.test(panel)) return;
   if (typeof period !== 'string' || !validPeriod(period)) return;
   (await cookies()).set(periodCookie, period, {
     path: '/admin', maxAge: 365 * 86400, httpOnly: true, sameSite: 'strict',

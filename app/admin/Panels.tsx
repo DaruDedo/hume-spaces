@@ -3,7 +3,7 @@ import { db, shippingFee } from '@/lib/commerce/store';
 import { deliveryJsonField } from '@/lib/commerce/database';
 import { commerceEmailConfigured } from '@/lib/commerce/notifications';
 import { deliveryMessage } from '@/lib/commerce/preferences';
-import { rupees } from '@/lib/commerce/shared';
+import { rupees, type Line } from '@/lib/commerce/shared';
 import { paymentReady } from '@/lib/commerce/payments';
 import { maintain, updateShipping } from './actions';
 import { periodCutoff } from './periods';
@@ -181,6 +181,117 @@ export async function Customers({ query, period }: { query: Query; period: strin
       </div>
     </section>)}
     <Pager query={query} page={page} more={rows.length > 50} />
+  </>;
+}
+
+type SalesOrder = { lines: string; total: number; created: number };
+type SalePoint = { label: string; value: number };
+type ProductSale = { sku: string; name: string; units: number; value: number };
+
+const paidStates = "'paid','packed','shipped'";
+const comparison = (current: number, previous: number, label: string) => previous > 0
+  ? `${current >= previous ? '+' : ''}${Math.round((current - previous) / previous * 100)}% ${label}`
+  : current > 0 ? `New ${label}` : `No prior sales ${label}`;
+
+function istDay(time: number) {
+  const date = new Date(time + 330 * 60_000);
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`;
+}
+
+function shortDay(value: string) {
+  return new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+    .format(new Date(value + 'T00:00:00Z'));
+}
+
+export async function Sales({ period }: { period: string }) {
+  const now = Date.now();
+  const start = periodCutoff(period, now);
+  const duration = start === 0 ? null : now - start;
+  const previousStart = duration === null ? null : start - duration;
+  const windowStart = start === 0 ? now - 365 * 86400_000 : start;
+  const [currentOrders, previousOrders, products] = await Promise.all([
+    db().prepare(`SELECT lines,total,created FROM orders WHERE state IN (${paidStates}) AND created>=? ORDER BY created`)
+      .all<SalesOrder>(start),
+    previousStart === null ? Promise.resolve([] as SalesOrder[]) : db()
+      .prepare(`SELECT lines,total,created FROM orders WHERE state IN (${paidStates}) AND created>=? AND created<?`)
+      .all<SalesOrder>(previousStart, start),
+    db().prepare('SELECT sku,name FROM sku').all<{ sku: string; name: string }>(),
+  ]);
+
+  const productNames = new Map(products.map(product => [product.sku, product.name]));
+  const ranked = new Map<string, ProductSale>();
+  let units = 0;
+  const addLines = (order: SalesOrder, target: Map<string, ProductSale>) => {
+    const lines = JSON.parse(order.lines) as Line[];
+    for (const line of lines) {
+      const value = line.price * line.quantity - (line.discount ?? 0);
+      const sale = target.get(line.sku) ?? {
+        sku: line.sku, name: productNames.get(line.sku) ?? line.name ?? line.sku, units: 0, value: 0,
+      };
+      sale.units += line.quantity;
+      sale.value += value;
+      target.set(line.sku, sale);
+      units += line.quantity;
+    }
+  };
+  for (const order of currentOrders) addLines(order, ranked);
+
+  const currentValue = currentOrders.reduce((sum, order) => sum + order.total, 0);
+  const previousValue = previousOrders.reduce((sum, order) => sum + order.total, 0);
+  const chartDays = period === 'all' ? 360 : Number(period);
+  const chartStart = Math.max(windowStart, now - chartDays * 86400_000);
+  const bucketDays = period === 'all' ? 30 : Math.max(1, Math.ceil((now - chartStart) / 30 / 86400_000));
+  const bucketMs = bucketDays * 86400_000;
+  const count = Math.min(30, Math.max(1, Math.ceil((now - chartStart) / bucketMs)));
+  const points: SalePoint[] = [];
+  for (let index = 0; index < count; index++) {
+    const bucketStart = chartStart + index * bucketMs;
+    points.push({ label: istDay(bucketStart), value: 0 });
+  }
+  for (const order of currentOrders) {
+    if (order.created < chartStart) continue;
+    const index = Math.min(points.length - 1, Math.floor((order.created - chartStart) / bucketMs));
+    points[index].value += order.total;
+  }
+  const maxValue = Math.max(1, ...points.map(point => point.value));
+  const topProducts = [...ranked.values()].sort((a, b) => b.units - a.units || b.value - a.value).slice(0, 10);
+  const average = currentOrders.length ? Math.round(currentValue / currentOrders.length) : 0;
+  const comparisonLabel = period === '7' ? 'vs prior 7 days' : period === '30' ? 'vs prior 30 days'
+    : `vs prior ${duration ? Math.round(duration / 86400_000) + ' days' : 'period'}`;
+
+  return <>
+    <div className="admin-metrics">
+      {[
+        ['Paid orders', currentOrders.length.toLocaleString('en-IN'), previousStart === null ? null : previousOrders.length, currentOrders.length],
+        ['Paid order value', rupees(currentValue), previousStart === null ? null : previousValue, currentValue],
+        ['Average order value', rupees(average), previousStart === null ? null : previousOrders.length ? Math.round(previousValue / previousOrders.length) : 0, average],
+        ['Units sold', units.toLocaleString('en-IN'), null, units],
+      ].map(([name, value, previous, current]) => <div className="admin-card admin-sales-metric" key={String(name)}>
+        <span>{name}</span><strong>{value}</strong>
+        {previous !== null && <small>{comparison(Number(current), Number(previous), comparisonLabel)}</small>}
+      </div>)}
+    </div>
+    <div className="admin-report-grid">
+      <section className="admin-card admin-sales-chart">
+        <h2>{period === 'all' ? 'Paid order value · last 360 days' : 'Paid order value'}</h2>
+        <div className="admin-sales-bars" role="img" aria-label="Paid order value over the selected date range">
+          {points.map((point, index) => <div className="admin-sales-bar" key={point.label + index} title={`${shortDay(point.label)} · ${rupees(point.value)}`}>
+            <span style={{ height: `${Math.max(2, point.value / maxValue * 100)}%` }} />
+          </div>)}
+        </div>
+        <div className="admin-sales-axis"><span>{shortDay(points[0].label)}</span><span>{shortDay(points.at(-1)!.label)}</span></div>
+        {previousStart !== null && <p className="admin-sales-compare">{comparison(currentValue, previousValue, comparisonLabel)}</p>}
+      </section>
+      <section className="admin-card">
+        <h2>Best-selling products</h2>
+        {topProducts.length ? <div className="admin-sales-table-wrap"><table className="admin-sales-table">
+          <thead><tr><th>Product</th><th>Units</th><th>Sales value</th></tr></thead>
+          <tbody>{topProducts.map(product => <tr key={product.sku}>
+            <td>{product.name}<small>{product.sku}</small></td><td>{product.units}</td><td>{rupees(product.value)}</td>
+          </tr>)}</tbody>
+        </table></div> : <p>No paid product sales in this period.</p>}
+      </section>
+    </div>
   </>;
 }
 

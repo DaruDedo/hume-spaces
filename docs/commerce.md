@@ -17,3 +17,7 @@ Set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` to send order confirmations, shippi
 Checkout accepts online payment only. Customers can add GST billing details at checkout. After payment confirmation, staff can upload the issued GST invoice PDF to the order in admin. The customer can download it from the private order page. Anyone with the order or checkout link can use it, so send it only to the customer.
 
 The admin can process full refunds before dispatch. Handle post-dispatch returns through the existing support process. Wholesale prices apply per SKU when the quantity in the cart meets the configured minimum.
+
+## Admin sales metrics
+
+The **Sales** panel uses saved order and line-item snapshots. Paid orders are in `paid`, `packed` or `shipped` state; refund-pending and refunded orders are excluded. Paid order value sums each included order's recorded total (including shipping). Average order value divides that sum by included order count. Units sold sum line quantities. Best sellers rank by units; product sales value sums saved line price × quantity less line discount, excluding shipping. Prices and values are tax-inclusive paise converted to rupees for display. Percentage change compares the selected rolling window with the immediately preceding window of equal duration; all-time comparisons are omitted. The all-time chart shows the trailing 360 days in 30-day buckets.

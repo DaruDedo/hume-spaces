@@ -5,7 +5,7 @@ import { adminConfigured, isAdmin } from '@/lib/commerce/admin';
 import { login, logout } from './actions';
 import Orders from './Orders';
 import Checkouts from './Checkouts';
-import { Dashboard, Customers, Settings, Activity } from './Panels';
+import { Dashboard, Customers, Settings, Activity, Sales } from './Panels';
 import CartLeads from './CartLeads';
 import type { Query } from './views';
 import PeriodPicker from './PeriodPicker';
@@ -18,6 +18,7 @@ export const panels = {
   carts: 'Cart leads',
   checkouts: 'Checkouts',
   orders: 'Orders',
+  sales: 'Sales',
   catalogue: 'Catalogue & inventory',
   promotions: 'Promotions',
   customers: 'Customers',
@@ -89,6 +90,7 @@ export default async function Workspace({ panel, query }: { panel: Panel; query:
         {panel === 'carts' && <CartLeads query={query} period={period} />}
         {panel === 'checkouts' && <Checkouts query={query} period={period} />}
         {panel === 'orders' && <Orders query={query} period={period} />}
+        {panel === 'sales' && <Sales period={period} />}
         {panel === 'catalogue' && <AdminCatalogue query={query} />}
         {panel === 'promotions' && <Promotions />}
         {panel === 'customers' && <Customers query={query} period={period} />}
