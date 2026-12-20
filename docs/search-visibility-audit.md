@@ -32,11 +32,9 @@ The homepage grew from 8 to 10 clicks and 29 to 37 impressions in the 28-day com
 
 ## Google Analytics is separate
 
-No GA tag script was present on the inspected live homepage. Local NEXT_PUBLIC_GA_MEASUREMENT_ID is unset. The signed-in Analytics browser opened the Welcome / Start measuring page; no existing property was visible in that session. This does not rule out a property in a different Google account. Search Console is already connected and is the source of impressions, clicks and average positions above.
+The original audit found no GA4 tag. The HUME Spaces property now has a web stream for https://www.humespaces.in with India reporting time and INR. NEXT_PUBLIC_GA_MEASUREMENT_ID is set for Vercel Production only. Rebuild after any ID change. Search Console remains the source of search impressions, clicks and average positions. Installing GA4 cannot recover past website visits.
 
-To activate GA4, obtain the existing HUME Spaces web-stream measurement ID if one exists. Otherwise the owner should create the account/property and accept Google's terms. Use the www website URL, India reporting timezone and INR. Set NEXT_PUBLIC_GA_MEASUREMENT_ID in Vercel before rebuilding. Do not invent an ID or reuse another site's property.
-
-The integration sends explicit page_view, whatsapp_enquiry_click, whatsapp_enquiry_prepared and fragrance_selection_change events. Disable Enhanced Measurement automatic page views/history changes and other automatic collection as described in remaining-launch-inputs.md to avoid duplicate or uncontrolled collection. Verify an ordinary public-page visit and navigation in GA4 Realtime, and confirm opting out stops collection. A WhatsApp click is an enquiry action, not a confirmed message, sale or purchase. Missing historical GA data cannot be backfilled by installing a tag now.
+Keep Enhanced Measurement off. The Google tag configuration handles the initial page view. The site sends page_view when the public pathname changes and omits query strings. After changes, check GA4 Realtime pages for one view per direct load and one per navigation. Verify that opting out prevents the tag from loading. The events whatsapp_enquiry_click, whatsapp_enquiry_prepared and fragrance_selection_change measure interactions. A WhatsApp click does not confirm a message or sale.
 
 ## Recovery priorities
 

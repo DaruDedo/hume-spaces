@@ -4,7 +4,7 @@ Completed in code: production-domain fallback, preview/development crawl protect
 
 Owner inputs: supplier-approved model specifications and photos, inventory, oil sizes/formulas/compatibility, the additional fragrance names and notes, quotation prices/taxes, service locations, delivery/installation, warranty/returns, privacy retention terms and real customer-approved case studies.
 
-Analytics: supply NEXT_PUBLIC_GA_MEASUREMENT_ID (G-...) and rebuild. In GA4 disable all Enhanced Measurement, including outbound links, form interactions and automatic page-view/history measurement. The site sends explicit page paths and events without enquiry fields or query strings. Check consent and DebugView before relying on reports. Events: page_view, whatsapp_enquiry_click, whatsapp_enquiry_prepared, fragrance_selection_change. Clicks are not confirmed leads or sales. No analytics starts without an ID and consent.
+GA4 is configured in Vercel Production. Keep Enhanced Measurement off to avoid collecting outbound links, form fields or duplicate views. After a measurement ID change, rebuild and verify initial views, navigation and opt-out behavior as described in search-visibility-audit.md.
 
 Lead operations: record actually received WhatsApp messages in your CRM or a private leads.csv with received date, owner, interest, quote status, next follow-up and outcome. Do not commit personal lead data. Set response ownership and retention terms. A CRM connection requires provider/account details.
 

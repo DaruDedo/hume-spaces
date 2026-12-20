@@ -1,6 +1,69 @@
 'use client';
-import {useEffect,useState} from 'react';
-import {usePathname} from 'next/navigation';
-import {analyticsEnabled} from '@/lib/commerce/activity-session';
-const id=process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
-export default function Analytics(){const pathname=usePathname();const privatePage=/^\/(checkout|orders|admin)(\/|$)/.test(pathname);const [consent,setConsent]=useState<string|null>(null);useEffect(()=>{try{setConsent(analyticsEnabled()?'accepted':'declined');}catch{}function preferences(event:Event){setConsent((event as CustomEvent<string>).detail);}window.addEventListener('hume-analytics-choice',preferences);return()=>window.removeEventListener('hume-analytics-choice',preferences);},[]);useEffect(()=>{if(privatePage||consent!=='accepted'||!id||!/^G-[A-Z0-9]+$/.test(id))return;const win=window as typeof window&{dataLayer:unknown[];gtag:(...args:unknown[])=>void};win.dataLayer=win.dataLayer||[];win.gtag=function(){win.dataLayer.push(arguments);};const script=document.createElement('script');script.src=`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;script.async=true;document.head.appendChild(script);win.gtag('js',new Date());win.gtag('config',id,{send_page_view:false,page_location:location.origin+location.pathname,allow_google_signals:false});let previous='';function pageView(){if(/^\/(checkout|orders|admin)(\/|$)/.test(location.pathname))return;if(previous===location.pathname)return;previous=location.pathname;win.gtag('event','page_view',{page_location:location.origin+location.pathname});}pageView();const timer=setInterval(pageView,1000);function click(e:MouseEvent){if(/^\/(checkout|orders|admin)(\/|$)/.test(location.pathname))return;const a=(e.target as Element)?.closest?.('a');if(a?.href.startsWith('https://wa.me/'))win.gtag('event','whatsapp_enquiry_click',{page_path:location.pathname});}function prepared(){win.gtag('event','whatsapp_enquiry_prepared',{page_path:location.pathname});}function selection(){win.gtag('event','fragrance_selection_change',{page_path:location.pathname});}document.addEventListener('click',click);window.addEventListener('hume-fragrance-change',selection);window.addEventListener('hume-enquiry-prepared',prepared);return()=>{clearInterval(timer);script.remove();document.removeEventListener('click',click);window.removeEventListener('hume-fragrance-change',selection);window.removeEventListener('hume-enquiry-prepared',prepared);};},[consent,privatePage]);return null;}
+
+import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { analyticsEnabled } from '@/lib/commerce/activity-session';
+import { createPageTracker, publicPage, type GoogleTag } from '@/lib/analytics';
+
+const id = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+let trackPage: ReturnType<typeof createPageTracker> | undefined;
+
+function initialize(measurementId: string) {
+  const win = window as typeof window & { dataLayer: unknown[]; gtag: GoogleTag };
+  win.dataLayer = win.dataLayer || [];
+  win.gtag = function () { win.dataLayer.push(arguments); };
+  win.gtag('js', new Date());
+  trackPage = createPageTracker(win.gtag, measurementId);
+  trackPage(new URL(location.href));
+
+  const script = document.createElement('script');
+  script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(measurementId);
+  script.async = true;
+  document.head.appendChild(script);
+}
+
+export default function Analytics() {
+  const pathname = usePathname();
+  const [enabled, setEnabled] = useState(false);
+
+  useEffect(() => {
+    try { setEnabled(analyticsEnabled()); } catch { /* Storage unavailable. */ }
+    function preferences(event: Event) {
+      setEnabled((event as CustomEvent<string>).detail === 'accepted');
+    }
+    window.addEventListener('hume-analytics-choice', preferences);
+    return () => window.removeEventListener('hume-analytics-choice', preferences);
+  }, []);
+
+  useEffect(() => {
+    if (!enabled || !id || !/^G-[A-Z0-9]+$/.test(id)) return;
+    if (trackPage) trackPage(new URL(location.href));
+    else if (publicPage(location.pathname)) initialize(id);
+  }, [enabled, pathname]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    function record(name: string) {
+      if (!trackPage || !publicPage(location.pathname)) return;
+      const win = window as typeof window & { gtag: GoogleTag };
+      win.gtag('event', name, { page_path: location.pathname, page_location: location.origin + location.pathname });
+    }
+    function click(event: MouseEvent) {
+      const link = event.target instanceof Element ? event.target.closest('a') : null;
+      if (link?.href.startsWith('https://wa.me/')) record('whatsapp_enquiry_click');
+    }
+    function prepared() { record('whatsapp_enquiry_prepared'); }
+    function selection() { record('fragrance_selection_change'); }
+
+    document.addEventListener('click', click);
+    window.addEventListener('hume-fragrance-change', selection);
+    window.addEventListener('hume-enquiry-prepared', prepared);
+    return () => {
+      document.removeEventListener('click', click);
+      window.removeEventListener('hume-fragrance-change', selection);
+      window.removeEventListener('hume-enquiry-prepared', prepared);
+    };
+  }, [enabled]);
+
+  return null;
+}
