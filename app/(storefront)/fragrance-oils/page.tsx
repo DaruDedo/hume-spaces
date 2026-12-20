@@ -5,11 +5,11 @@ import {PageIntro} from '@/components/Shell';
 import StoreCatalogue from '@/components/StoreCatalogue';
 import {metadata} from '@/lib/site';
 export const dynamic = 'force-dynamic';
-export const generateMetadata=()=>metadata('Fragrance oils','Explore fragrance profiles and perfumer-led private blends for hotels, gyms, malls and other businesses.','/fragrance-oils');
+export const generateMetadata=()=>metadata('Fragrance Oils for Scent Machines in India','Compare commercial diffuser oil refills from 50 g to 1 kg, explore fragrance notes and discuss a signature scent for your hotel, gym, office or showroom.','/fragrance-oils');
 export default async function Oils() {
   const prices = await catalogPrices();
   return <>
-    <PageIntro showEnquiry={false} eyebrow="FRAGRANCE OILS" title="Choose your fragrance" description="Compare fragrance notes and shop five pack sizes." />
+    <PageIntro showEnquiry={false} eyebrow="FRAGRANCE OILS" title="Fragrance oils for scent machines" description="Compare notes and refill prices from 50 g to 1 kg. Ask for a sample and confirm compatibility with your diffuser before choosing a larger pack." />
     <div className="wrap section-bottom">
       <section className="simple-section" aria-labelledby="all-fragrance-oils">
         <h2 id="all-fragrance-oils">All fragrance oils</h2>

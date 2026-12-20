@@ -58,9 +58,10 @@ const content: Record<string, Content> = {
     ],
   },
   'best-aroma-diffuser-machine-hotels': {
-    title: 'How to Choose a Hotel Diffuser Machine',
-    description: 'Compare hotel diffuser formats by zone, capacity, controls, placement and service requirements.',
+    title: 'Hotel Lobby Fragrance Diffusers in India',
+    description: 'Choose a fragrance diffuser for a hotel lobby in India. Compare standalone, tower and HVAC options, oil capacity and the cost of refills.',
     sections: [
+      ['How would you scent a hotel lobby with a café?', 'Start with the reception desk and mark where the café begins. Check the airflow when the entrance is busy and the air conditioning is running. If air moves towards the café, trial a standalone diffuser closer to reception and check the boundary again. Leave the area unscented if fragrance carries into dining spaces.'],
       ['Compare the formats', 'A standalone machine suits a local zone after layout review. A tower can fit a visible floor-standing installation. A reed diffuser is a passive small-area format. HVAC integration needs a separate air-system assessment. Check the current product pages for prices, capacities, coverage and purchase availability.'],
       ['Review capacity separately from coverage', 'The 400ml and 800ml machine capacities describe reservoirs. Capacity alone does not establish coverage or refill interval. Compare listed coverage, output, operating hours, access and the actual room. High ceilings, doors and divided spaces can change the result.'],
       ['Choose controls your team can operate', 'Confirm Wi-Fi, Bluetooth, app access, timers and available interval settings on the exact model. Ask how schedules are set, who can change them and what happens after a power interruption. Verify any automatic intensity or remote-management claim against supplied documentation.'],
@@ -76,6 +77,7 @@ const content: Record<string, Content> = {
     title: 'Hotel HVAC Scenting: Compatibility and Installation',
     description: 'Review hotel ducts, air handlers and occupied zones before specifying an HVAC fragrance system.',
     sections: [
+      ['Can one HVAC diffuser serve a lobby and guest floors?', 'Ask the hotel engineer which rooms share the lobby air supply. If a single air handler also serves bedrooms, a kitchen or a fragrance-free meeting room, choose local lobby diffusion until the engineer confirms separation. Record the air handler schedule so the team knows whether reception still needs coverage after hours.'],
       ['Check the actual air-conditioning system', 'AHU, FCU, VRF, VRV, central and split AC describe different system arrangements. The presence of air conditioning does not establish a fragrance connection point. Share current drawings, equipment details and operating schedules with the facilities team and installer.'],
       ['Review supply, return and excluded areas', 'Identify the air paths serving the intended hotel zones and any connection to food service, guest rooms or fragrance-free spaces. Supply-air and return-air proposals must be reviewed against equipment instructions and building requirements. The connection should be approved for the actual installation.'],
       ['Define installation scope', 'Ask for the model, approved consumable, connection method, power requirements, mounting, tubing and commissioning procedure. Requests for an installation without duct modification need technical confirmation. Record responsibilities for access, permissions and any work to the existing air system.'],

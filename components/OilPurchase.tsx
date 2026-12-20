@@ -7,8 +7,9 @@ import CommerceButtons from './CommerceButtons';
 
 type Pack = { sku: string; grams: number; price: number; online: number; stock: number };
 
-export default function OilPurchase({ packs }: { packs: Pack[] }) {
-  const [selectedSkus, setSelectedSkus] = useState<string[]>([]);
+export default function OilPurchase({ packs, initialGrams }: { packs: Pack[]; initialGrams?: string }) {
+  const [selectedSkus, setSelectedSkus] = useState<string[]>(() =>
+    packs.filter(pack => String(pack.grams) === initialGrams && pack.online && pack.stock > 0).map(pack => pack.sku));
   const selected = packs.filter(pack => pack.online && pack.stock > 0 && selectedSkus.includes(pack.sku));
   return <div className="commerce-purchase">
     {packs.length > 0 && <fieldset className="oil-pack-options">
@@ -23,7 +24,9 @@ export default function OilPurchase({ packs }: { packs: Pack[] }) {
               : [...current, pack.sku])}>
             <strong>{oilWeightLabel(pack.grams)}</strong>
             {available && <span className="oil-pack-icon" aria-hidden="true">{active ? '✓' : '+'}</span>}
-            <span className="oil-pack-price">{pack.online ? rupees(pack.price) : 'Unavailable'}</span>
+            <span className="oil-pack-price">{pack.online ? (pack.price % 100
+              ? (pack.price / 100).toLocaleString('en-IN', { style: 'currency', currency: 'INR' })
+              : rupees(pack.price)) : 'Unavailable'}</span>
             {pack.online > 0 && pack.stock <= 0 && <small>Out of stock</small>}
           </button>;
         })}
