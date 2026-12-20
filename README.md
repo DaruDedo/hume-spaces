@@ -23,7 +23,9 @@ The latest visual and interactive redesign is documented in [design refresh](doc
 
 ## Configuration
 
-`SITE_ORIGIN`: approved absolute website origin. Leave empty for review; indexing is disabled and sitemap has no URLs. Set and rebuild before launch.
+`SITE_ORIGIN`: absolute website origin. Production defaults to `https://www.humespaces.in`, matching the hosting redirect. Legacy non-www HUME values normalize to HTTPS www. Development and preview deployments remain non-indexable. Set `SITE_NOINDEX=true` to disable production indexing deliberately. Rebuild after changing SEO configuration.
+
+`NEXT_PUBLIC_GA_MEASUREMENT_ID`: the site's GA4 web-stream measurement ID (`G-...`). Set it in the hosting build environment and rebuild to activate the existing integration. Without it, no Google Analytics data is sent. See [search visibility audit](docs/search-visibility-audit.md) for findings, measurement setup and recovery priorities.
 
 `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_CONTACT_PHONE`: confirmed public business contacts. `NEXT_PUBLIC_WHATSAPP_NUMBER`: confirmed international number including country code. `NEXT_PUBLIC_HUME_FRAGRANCE_URL`: approved brand website link. Empty values hide their links.
 

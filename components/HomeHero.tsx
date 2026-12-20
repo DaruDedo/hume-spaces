@@ -36,7 +36,7 @@ export default function HomeHero() {
           <span className="simple-hero-title-line"><span>Make your space</span></span>{' '}
           <span className="simple-hero-title-line"><span>unforgettable.</span></span>
         </h1>
-        <p className="lede">Commercial scenting and signature fragrances for hotels, malls, gyms, cafés, restaurants and businesses across India.</p>
+        <p className="lede">HUME Spaces provides fragrance solutions in India: commercial scent machines, fragrance oils and signature scent development for hotels, offices, retail stores, gyms and hospitality spaces.</p>
         <div className="fresh-actions">
           <Link href="/shop" className="button">Products <span aria-hidden="true">→</span></Link>
           <Link href="/fragrance-oils" className="button outline">Fragrances <span aria-hidden="true">→</span></Link>

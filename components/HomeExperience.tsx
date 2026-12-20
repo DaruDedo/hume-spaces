@@ -42,6 +42,13 @@ function SpacesServed() {
 
 export default function HomeExperience(){return <div className="simple-home">
   <HomeHero />
+  <section className="wrap simple-section" aria-labelledby="fragrance-solutions-title">
+    <h2 id="fragrance-solutions-title">Fragrance solutions for businesses across India</h2>
+    <p>HUME Spaces brings commercial diffusers, fragrance oils and perfumer-led signature scent development together. Start with your property type, floor area, ceiling height, airflow and operating hours to choose a setup for your space.</p>
+    <div className="platform-local-nav"><Link href="/industries/hotels">Hotel scenting</Link><Link href="/industries/offices">Office fragrance solutions</Link><Link href="/industries/retail">Retail and showroom scenting</Link><Link href="/industries/gyms">Gym scenting</Link><Link href="/equipment">Compare scent machines</Link><Link href="#signature-fragrance">Custom signature fragrances</Link></div>
+    <p>The best fragrance solution for your business depends on the space and the people using it. Compare samples, approved oil compatibility, diffuser coverage, refill costs and support in your city before choosing. Share your brief for a quotation covering equipment and fragrance requirements.</p>
+    <WhatsAppButton label="Request a fragrance solution" topic="a fragrance solution for my business in India"/>
+  </section>
   <section className="wrap simple-section"><div className="section-heading"><div><h2>Choose a product</h2><p>Scent machines and reed diffusers. Find your fit.</p></div></div><EquipmentCatalog showControls={false} sortByPrice cartOnly/><p className="footnote">Specifications are indicative. Confirm suitability, price and availability before ordering.</p><Link className="button outline see-all-products" href="/shop">See all products <span>→</span></Link></section><div className="wrap"><OilUsageEstimator/></div><section className="wrap simple-section home-fragrances" aria-labelledby="home-fragrance-title"><div className="section-heading"><div><h2 id="home-fragrance-title">Choose a fragrance</h2><p>Explore the notes. Enquire about your favourite.</p></div></div><FragranceExplorer limit={10}/><p className="footnote">Pure fragrance oils available in five pack sizes from 50 g to 1 kg.</p><Link className="button outline see-all-fragrances" href="/fragrance-oils">See all fragrances <span>→</span></Link></section><section id="discover" className="wrap simple-section"><h2>Choose your space</h2><SpaceChoices/></section><PropertyScentPlanner />
   <SpacesServed />
   <HomeServiceAreas />
