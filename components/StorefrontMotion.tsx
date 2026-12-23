@@ -120,8 +120,8 @@ function observeReveals(content: HTMLElement) {
     let enteringCard = 0;
     for (const { target, isIntersecting, intersectionRatio, boundingClientRect } of entries) {
       if (!isIntersecting) {
-        revealed.delete(target);
-        cancelReveal(target);
+        // A reveal belongs to this mounted element and should only play once.
+        // Replaying it after every viewport exit/entry makes images flash on scroll.
         continue;
       }
       if (intersectionRatio < revealThreshold || revealed.has(target) || !content.contains(target)) continue;

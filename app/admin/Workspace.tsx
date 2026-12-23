@@ -71,11 +71,11 @@ export default async function Workspace({ panel, query }: { panel: Panel; query:
   return <div className="admin-shell">
     <aside className="admin-sidebar">
       <Link className="admin-brand" href="/admin">HUME <span>STORE ADMIN</span></Link>
-      <Nav panel={panel} />
+      <Nav panel={panel} /><Link href="/admin/os" className="admin-os-link">Business OS ↗</Link>
     </aside>
     <div className="admin-body">
       <header className="admin-top">
-        <details className="admin-mobile-nav" key={panel}><summary>Menu</summary><Nav panel={panel} /></details>
+        <details className="admin-mobile-nav" key={panel}><summary>Menu</summary><Nav panel={panel} /><Link href="/admin/os" className="admin-os-link">Business OS ↗</Link></details>
         <span>Staff workspace</span>
         <PeriodPicker panel={panel} period={period} query={query} />
         <Link href="/">View store</Link>

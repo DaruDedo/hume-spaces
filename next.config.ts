@@ -1,12 +1,12 @@
 import type { NextConfig } from 'next';
-import { hotelGuideRedirects } from './lib/hotel-guide-migration';
+import { guideRedirects } from './lib/guide-redirects';
 const config: NextConfig = {
   poweredByHeader: false,
   logging: { serverFunctions: false },
   ...(process.env.COMMERCE_DEV_DIST && process.env.NODE_ENV === 'development' ? { distDir: process.env.COMMERCE_DEV_DIST } : {}),
   experimental: { cpus: 2 },
   async redirects() {
-    return Object.entries(hotelGuideRedirects).flatMap(([source, destination]) => [
+    return Object.entries(guideRedirects).flatMap(([source, destination]) => [
       { source: '/' + source, destination: '/' + destination, permanent: true },
       { source: '/guides/' + source, destination: '/' + destination, permanent: true },
     ]);

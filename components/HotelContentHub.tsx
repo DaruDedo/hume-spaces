@@ -1,5 +1,5 @@
 import { activeBuyerGuides } from '@/lib/buyer-guides';
-import { hotelGuideRedirects } from '@/lib/hotel-guide-migration';
+import { guideRedirects } from '@/lib/guide-redirects';
 import Link from '@/components/PageProgress';
 import Image from 'next/image';
 import {siteOrigin} from '@/lib/site';
@@ -13,7 +13,7 @@ export default function HotelContentHub({title,description,path,pages:sourcePage
  const clusters = sourceClusters.flatMap(cluster => {
    const start = pages.length;
    for (const source of sourcePages.slice(cluster.start, cluster.end)) {
-     const slug = hotelGuideRedirects[source.slug] ?? source.slug;
+     const slug = guideRedirects[source.slug] ?? source.slug;
      if (seen.has(slug)) continue;
      const guide = published.get(slug);
      if (!guide) continue;

@@ -3,6 +3,7 @@ import test from 'node:test';
 import config from '../next.config';
 import { buyerGuides, activeBuyerGuides } from '../lib/buyer-guides';
 import { hotelGuideRedirects } from '../lib/hotel-guide-migration';
+import { guideRedirects } from '../lib/guide-redirects';
 import { consolidatedHotelSlugs } from '../lib/hotel-guide-content';
 import { guidePath } from '../lib/guide-path';
 import sitemap from '../app/sitemap';
@@ -12,7 +13,7 @@ test('hotel redirects resolve directly to published consolidated destinations', 
   const original = new Set(buyerGuides.map(guide => guide.slug));
   assert.equal(Object.keys(hotelGuideRedirects).length, 284);
   assert.equal(consolidatedHotelSlugs.length, 16);
-  assert.equal(activeBuyerGuides.length, buyerGuides.length - 284);
+  assert.equal(activeBuyerGuides.length, buyerGuides.length - Object.keys(guideRedirects).length);
   const redirects = await config.redirects!();
   for (const [source, target] of Object.entries(hotelGuideRedirects)) {
     assert.ok(original.has(source), source);

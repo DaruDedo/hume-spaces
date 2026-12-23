@@ -1,4 +1,5 @@
-import { hotelGuideRedirects } from './hotel-guide-migration';
+import { guideRedirects } from './guide-redirects';
+import { consolidateGymGuide } from './gym-guide-content';
 import { consolidateHotelGuide } from './hotel-guide-content';
 import {mgPages} from './mg-pages';
 import {volkswagenPages} from './volkswagen-pages';
@@ -167,4 +168,7 @@ guide('commercial-scenting-company-vs-diffuser-seller','Commercial Scenting Comp
 ],[['Is a scenting company always better?','No. Compare the scope you need with the scope supplied, its evidence and total cost.'],['Should a small business buy equipment?','It can be an option if suitable placement, approved refills and operation can be managed internally.'],['How can I compare quotes fairly?','Use the same zone brief and itemise equipment, oil, installation, support and contract costs in both proposals.']])
 ];
 
-export const activeBuyerGuides = buyerGuides.filter(guide => !hotelGuideRedirects[guide.slug]).map(consolidateHotelGuide);
+export const activeBuyerGuides = buyerGuides.filter(guide => !guideRedirects[guide.slug]).map(consolidateHotelGuide).map(consolidateGymGuide);
+
+const gymEnquirySlugs = new Set(gymCommercialPages.map(page => page.slug));
+export const activeGymEnquiries = activeBuyerGuides.filter(guide => gymEnquirySlugs.has(guide.slug));

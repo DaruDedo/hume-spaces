@@ -174,3 +174,4 @@
   .admin-top { padding-inline: 8px; gap: 5px; }
   .admin-top > a, .admin-top button, .admin-mobile-nav summary { padding-inline: 6px; }
 }
+.admin-sidebar .admin-os-link,.admin-mobile-nav .admin-os-link{display:block;padding:10px 12px;margin-top:12px;border:1px solid currentColor;border-radius:8px;font-size:13px}
